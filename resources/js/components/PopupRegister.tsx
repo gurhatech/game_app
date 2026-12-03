@@ -3,15 +3,17 @@ import Button from "./Button";
 import Input from "./Input";
 import { FormEvent } from "react";
 import ErrorValidateMessage from "./ErrorValidateMessage";
-import CloseIcon from '@mui/icons-material/Close';
 import ModelPopup from "./ui/Model/ModelPopup";
 
 interface props {
-    onClose : () => void,
-    setShowPopup : any
+    onClose? : () => void,
+    setShowPopup? : any,
+    url? :string
 }
 
-export default function PopupRegister({onClose,setShowPopup} : props){
+export default function PopupRegister({onClose,setShowPopup,url} : props){
+    // Ensure onClose is always a function
+    const handleClose = onClose ? onClose : () => {};
     const {data,setData,post,processing,errors,reset,clearErrors} = useForm({
         mobile : "",
         otp : ""
@@ -37,7 +39,7 @@ export default function PopupRegister({onClose,setShowPopup} : props){
     }
 
     return (
-        <ModelPopup onClose={onClose} isOpen={true} title="Welcome Back">
+        <ModelPopup onClose={handleClose} isOpen={true} url={url ?? ""} title="Welcome Back">
             <form className="w-full flex flex-col items-center justify-center gap-2">
                 <ErrorValidateMessage errors={Object.values(errors)} processing={processing}/>
                 <Input 
@@ -55,7 +57,7 @@ export default function PopupRegister({onClose,setShowPopup} : props){
                 mobile={data.mobile}
                 lable="OTP:" />
                  <Link className="w-full text-sm text-left text-muted mb-8" href="/login">You have already account?</Link>
-                <Button disabled={processing} style={{width:"calc(90vw - 30px)", margin:"auto"}} onClick={handleSubmit} className="btn" type="submit" title={processing ? "Processing..." :"Sign Up/Sign In" }/>
+                <Button disabled={processing} style={{width:"calc(90vw - 30px)", margin:"auto"}} onClick={handleSubmit} className="btn" type="submit" title={"Sign Up/Sign In"}/>
                 <Button style={{width:"calc(90vw - 30px)", margin:"auto"}} onClick={loginWithGuest} className="btn-disable" type="button" title="Login With Guest"/>
             </form>
         </ModelPopup>

@@ -25,8 +25,6 @@ Route::middleware(['auth:web'])->group(function () {
 Route::middleware(['guest:web'])->group(function () {
     Route::post('/guest-login',[GuestController::class,'guestLogin']);
     Route::get('/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/login',[AuthController::class,'loginHandler']);
-    Route::get('/register', [AuthController::class, 'register'])->name('register');
     Route::post('/register',[AuthController::class,'registerHandler']);
 });
 

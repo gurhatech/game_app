@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class GuestController extends Controller
 {
@@ -37,27 +38,31 @@ class GuestController extends Controller
             'otp' => [
                 'required',
                 'digits:6',
-                'exists:otps,otp'
             ]
         ]);
 
 
         try {
-            $otp = Otp::where('mobile', $request->mobile)->latest()->first();
+            $otp = Otp::where('mobile', $request->mobile)->orderBy('created_at')->latest()->first();
             $user = User::where('id', Auth::id())->first();
-            if ($otp->otp == $request->otp && $user->is_guest) {
+            if(!$otp || !$user->is_guest || now()->greaterThan(($otp->expires_at))){
+                throw new \Exception("Otp invalid,please enter valid otp.");
+            }
+            if ($otp->otp == $request->otp) {
                 $user->mobile = $request->mobile;
                 $user->verify_at = Carbon::now();
                 $user->is_guest = false;
                 $user->save();
 
-                DB::table('otps')->where('mobile', $request->mobile)->delete();
+                $otp->delete();
 
                 return redirect()->back();
             }
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), []);
-            return back()->with(["error" => "OTP Invailid,Please Enter Vailid OTP."]);
+            throw ValidationException::withMessages([
+                'otp' => $th->getMessage()
+            ]);
         }
     }
 }

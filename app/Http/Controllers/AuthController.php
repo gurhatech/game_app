@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Otp;
 use App\Models\User;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class AuthController extends Controller
@@ -18,28 +20,6 @@ class AuthController extends Controller
     public function login()
     {
         return Inertia::render('login');
-    }
-
-    public function loginHandler(Request $request)
-    {
-        $request->validate([
-            'mobile' => 'required|digits:10|exists:users,mobile',
-            'otp' => 'required|digits:6|exists:otps,otp'
-        ]);
-
-        try {
-            $user = User::where('mobile', $request->mobile)->first();
-            $otp = Otp::where('mobile', $request->mobile)->latest()->first();
-            if ($user && $otp->otp == $request->otp) {
-                Auth::login($user);
-                DB::table('otps')->where('mobile', $request->mobile)->delete();
-                return redirect()->route('home');
-            } else {
-                return back();
-            }
-        } catch (\Throwable $th) {
-            return back()->with(['error' => "Code Incorrect,Please enter valid Code"]);
-        }
     }
 
     public function sendOtp(Request $request)
@@ -58,13 +38,18 @@ class AuthController extends Controller
                 'otp_length' => 6
             ]);
 
-            $otp = new Otp();
-            $otp->purpose = "login";
-            $otp->mobile = $request->mobile;
-            $otp->otp = $number;
-            $otp->otp_id = $http->json('otp_id');
-            $otp->expires_at =  $http->json('expires_at');
-            $otp->save();
+            Otp::updateOrCreate(
+                [
+                    'mobile' => $request->mobile
+                ],
+                [
+                    'purpose' => 'login',
+                    'mobile' => $request->mobile,
+                    'otp' => $number,
+                    'otp_id' => $http->json('otp_id'),
+                    'expires_at' =>  now()->addMinutes(10)
+                ]
+            );
 
             return back();
         } catch (\Throwable $th) {
@@ -72,41 +57,40 @@ class AuthController extends Controller
         }
     }
 
-    public function register()
-    {
-        return Inertia::render('register');
-    }
-
     public function registerHandler(Request $request)
     {
         $request->validate([
-            'mobile' => 'required|digits:10|unique:users,mobile',
-            'otp' => 'required|digits:6|exists:otps,otp'
+            'mobile' => 'required|digits:10',
+            'otp' => 'required|digits:6'
         ]);
 
         try {
             $number = (string) random_int(10000000, 99999999);
-            $otp = Otp::where('mobile', $request->mobile)->latest()->first();
-            if ($otp->otp_id && $otp->otp == $request->otp) {
-                $user = new User();
-                $user->uid = $number;
-                $user->name = 'Player' . $number;
-                $user->ip = $request->ip();
-                $user->mobile = $request->mobile;
-                $user->verify_at = Carbon::now();
-                $user->password = Hash::make($request->otp);
-                $user->save();
+            $otp = Otp::where('mobile', $request->mobile)->orderBy('created_at')->latest()->first();
+            if (isset($otp->otp_id) && $otp->otp === $request->otp && !now()->greaterThan(($otp->expires_at))) {
+                $user = User::firstOrCreate(
+                ['mobile' => $request->mobile],    
+                [
+                    'uid' => $number,
+                    'name' => 'Player' . $number,
+                    'ip' => $request->ip(),
+                    'mobile' => $request->mobile,
+                    'password' => Hash::make($request->otp),
+                ]);
+                $otp->delete();
+                $user->update([
+                    'verify_at' => now()
+                ]);
                 Auth::login($user);
-
-                DB::table('otps')->where('mobile', $request->mobile)->delete();
-
                 return redirect()->route('home');
             } else {
-                return redirect()->route('register')->with(['error' => "Connection Failed Please try again."]);
+                throw new Exception("Invalid or expire otp");
             }
         } catch (\Throwable $th) {
             Log::error($th->getMessage(), []);
-            return back()->with(["error" => "OTP Invailid,Please Enter Vailid OTP."]);
+            throw ValidationException::withMessages([
+                'otp' => $th->getMessage()
+            ]);
         }
     }
 

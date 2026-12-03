@@ -33,7 +33,7 @@ export default function GameCard({
         });
     };
     if (loading) {
-        return <div className="fixed z-[9999] opacity-25 inset-0 w-screen bg-bg-primary h-screen flex items-center justify-center">
+        return <div className="fixed z-[9999] opacity-75 inset-0 w-screen bg-bg-primary h-screen flex items-center justify-center">
             <Loader size={60}  />
         </div>
     }

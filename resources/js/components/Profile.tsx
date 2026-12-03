@@ -10,8 +10,8 @@ export default function Profile() {
             <div className="flex justify-between items-center">
                 {auth.user ? <Link className="flex gap-2" href="/profile/3232232">
                     <div className="relative">
-                        <div  style={{border:"3px solid var(--text-muted)"}} className="w-15 h-15 flex items-center justify-center bg-amber-700 rounded-full relative">
-                            <b className="text-slate-300 text-2xl">{auth.user.name.slice(0,1)}</b>
+                        <div  style={{border:"3px solid var(--text-muted)",overflow:"hidden"}} className="w-15 h-15 flex items-center justify-center bg-amber-700 rounded-full relative">
+                            <img width="100%" height="100%" src="https://img.freepik.com/premium-photo/fun-unique-cartoon-profile-picture-that-represents-your-style-personality_1283595-14213.jpg?w=1060" alt="" />
                         </div>
                     </div>
                     <div className="pt-1.5">

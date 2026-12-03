@@ -1,5 +1,6 @@
 import React, { type MouseEvent } from "react"
 import CloseIcon from '@mui/icons-material/Close';
+import { Link } from "@inertiajs/react";
 
 interface ModelPopupType {
     isOpen: boolean;
@@ -8,9 +9,10 @@ interface ModelPopupType {
     children: React.ReactNode;
     footer?: React.ReactNode;
     closeOnOutsideClick?: boolean;
+    url : string ;
 }
 
-export default function ModelPopup({ isOpen, onClose, title, children, footer, closeOnOutsideClick = true }: ModelPopupType) {
+export default function ModelPopup({ isOpen, onClose, title, children, footer, closeOnOutsideClick = true,url }: ModelPopupType) {
     if (!isOpen) return null;
 
     const handleClick = (e: MouseEvent<HTMLDivElement>) => {
@@ -29,7 +31,7 @@ export default function ModelPopup({ isOpen, onClose, title, children, footer, c
             <div style={{ border: "2px solid var(--text-muted)" }} className="w-[90%] max-h-[95vh] bg-bg-primary flex flex-col items-center justify-center gap-4 bg-bg-primary p-3 rounded-2xl">
                 <div className="w-full flex items-center justify-between">
                     {title ? <h1 className="text-center text-slate-200 grow text-xl">{title}</h1> : <div />}
-                    <span onClick={onClose} className="text-xl cursor-pointer"><CloseIcon /></span>
+                    {url ? <Link href={url}><span onClick={onClose} className="text-xl cursor-pointer"><CloseIcon /></span></Link> : <span onClick={onClose} className="text-xl cursor-pointer"><CloseIcon /></span> }
                 </div>
                 {children}
                 {footer && (

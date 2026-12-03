@@ -25,6 +25,15 @@ export default function Input({lable = '',otpButton = false,mobile='',...props} 
             }
         });
     }
+
+    useEffect(()=>{
+        let timeId = setTimeout(() => {
+            setSuccessMessage("");
+        }, 3000);
+
+        return ()=> clearTimeout(timeId);
+
+    },[successMessage]);
     return (
         <div className="flex flex-col w-full relative">
             {lable && <label className="text-sm text-slate-300 px-1" htmlFor="">{lable}</label>}

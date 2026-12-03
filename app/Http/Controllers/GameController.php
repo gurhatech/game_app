@@ -42,7 +42,7 @@ class GameController extends Controller
         // Payload
         $auth = Auth::user();
         if (!$auth) {
-            return redirect()->route('register');
+            return redirect()->route('login');
         }
         $payload = [
             'user_id'       => (int) $auth->uid,

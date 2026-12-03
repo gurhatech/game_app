@@ -1,7 +1,7 @@
 import Topbar from "@/components/Topbar";
 import "../assets/css/diposit.css";
 import { Link, router, usePage } from "@inertiajs/react";
-import { useState,type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import Button from "@/components/Button";
 import ErrorValidateMessage from "@/components/ErrorValidateMessage";
 
@@ -175,7 +175,7 @@ export default function Diposit() {
                 </section>
             </div>
             <div className="pay-wrap">
-                <Button onClick={handlePayButton} title={loading ? "Processing..." : "Pay Now"} />
+                <Button disabled={loading} onClick={handlePayButton} title={"Pay Now"} />
             </div>
         </>
     );

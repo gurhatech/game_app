@@ -18,14 +18,14 @@ export default function ChatSupport() {
         setIsOpen(false);
     }
 
-    const debounceValue = useDebounce(chat);
+    const debounceValue = useDebounce(chat,100);
 
     useEffect(() => {
         const getChats = JSON.parse(localStorage.getItem('chats') as string) || [];
         if (getChats) {
             setChats(getChats);
         }
-    }, [debounceValue]);
+    }, [chat]);
 
     const addChat = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();

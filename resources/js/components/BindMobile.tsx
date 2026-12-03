@@ -7,8 +7,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Auth } from "@/types";
 
 interface props {
-    onClose : () => void,
-    setBindModel : any
+    onClose? : () => void,
+    setBindModel? : any
 }
 
 export default function BindMobile({onClose,setBindModel} : props){
