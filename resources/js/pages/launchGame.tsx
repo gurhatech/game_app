@@ -7,7 +7,7 @@ export default function LaunchGame() {
     
     return (
         <div className="w-screen">
-            <Topbar url="/" title="Welcome Back Hero51" />
+            <Topbar url="/" title="Hero51" />
             <iframe
                 id="game_frame"
                 src={flash?.url}

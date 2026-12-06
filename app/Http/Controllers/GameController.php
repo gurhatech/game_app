@@ -285,11 +285,21 @@ class GameController extends Controller
                             ->update([
                                 'wager_amount' => 0.00,
                             ]);
+                        DB::table('users')
+                            ->where('id', $user->id)
+                            ->update([
+                                'withdrawable' =>  1
+                            ]);
                     } else {
                         DB::table('diposits')
                             ->where('user_id', $user->id)
                             ->update([
                                 'wager_amount' => $wager,
+                            ]);
+                        DB::table('users')
+                            ->where('id', $user->id)
+                            ->update([
+                                'withdrawable' =>  0
                             ]);
                     }
                 }

@@ -1,5 +1,4 @@
-import { Link } from "@inertiajs/react";
-import { useForm } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { useState } from "react";
 import Image from "./ui/Image";
 import Loader from "./ui/loader/Loader";
@@ -16,21 +15,17 @@ export default function GameCard({
     game_code,
 }: GameCardType) {
     const [loading, setLoading] = useState<boolean>(false);
-    const { data, setData, post, processing } = useForm({
-        game_code: game_code,
-    });
     const handleClick = (e: any) => {
         setLoading(true)
         e.preventDefault();
-        post('/launch_game', {
-            onSuccess: () => {
-                // console.log('game launch Successfully');
+        router.post('/launch_game',{game_code},{
+            onSuccess : ()=>{
                 setLoading(false);
             },
-            onError: () => {
+            onError : () =>{
                 setLoading(false);
             }
-        });
+        })
     };
     if (loading) {
         return <div className="fixed z-[9999] opacity-75 inset-0 w-screen bg-bg-primary h-screen flex items-center justify-center">
@@ -40,7 +35,6 @@ export default function GameCard({
     return (
         <Link className="" onClick={(e) => handleClick(e)}>
             <Image className="aspect-square" src={game_img || ''} alt={game_name || ''} />
-            <p className="text-center text-[12px]">{game_name}</p>
         </Link>
     );
 }
