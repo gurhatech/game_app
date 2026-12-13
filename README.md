@@ -28,6 +28,7 @@ sudo apt-get update
 sudo apt-get install supervisor
 sudo vim /etc/supervisor/conf.d/laravel-worker.conf
 ```
+supervisor configration
 ```
 [program:laravel-worker]
 process_name=%(program_name)s_%(process_num)02d
@@ -42,7 +43,7 @@ redirect_stderr=true
 stdout_logfile=/home/forge/app.com/worker.log
 stopwaitsecs=3600
 ```
-
+start supervisor
 ```
 sudo supervisorctl reread
 
