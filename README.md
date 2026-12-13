@@ -21,3 +21,33 @@ server {
         }
 }
 ```
+## Laravel Queue Configration using supervisor VPS Server.
+First of all Install supervisor and Create file in conf.d folder
+```
+sudo apt-get update
+sudo apt-get install supervisor
+sudo vim /etc/supervisor/conf.d/laravel-worker.conf
+```
+```
+[program:laravel-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /home/forge/app.com/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=forge
+numprocs=8
+redirect_stderr=true
+stdout_logfile=/home/forge/app.com/worker.log
+stopwaitsecs=3600
+```
+
+```
+sudo supervisorctl reread
+
+sudo supervisorctl update
+
+sudo supervisorctl start "laravel-worker:*"
+```
+
