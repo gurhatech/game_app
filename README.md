@@ -38,6 +38,29 @@ server {
         }
 }
 ```
+## Ubuntu VPS में port 8081 allow करने के लिए UFW command चलाएँ:
+1.Port 8081 allow करें
+```
+sudo ufw allow 8081/tcp
+```
+2.Firewall reload करें
+```
+sudo ufw reload
+```
+3.Check करें
+```
+sudo ufw status numbered
+```
+4.Check करें कि port पर service चल रही है
+```
+sudo ss -tulpn | grep 8081
+```
+5.VPS में port 8081 को UFW firewall से delete करने के लिए:
+```
+sudo ufw delete 2
+sudo ufw status
+```
+
 ## Laravel Queue Configration using supervisor VPS Server.
 First of all Install supervisor and Create file in conf.d folder
 ```
