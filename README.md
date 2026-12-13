@@ -1,9 +1,15 @@
 1. नया user create करें
- ``` sudo adduser deploy ```
+```
+sudo adduser deploy
+```
 2.User को sudo group में add करें
-``` sudo usermod -aG sudo deploy ```
+```
+sudo usermod -aG sudo deploy
+```
 3.Sudo permission check करें
-``` groups deploy ```
+``` 
+roups deploy
+```
 4.नए user से login करें
 ```
 su - deploy
