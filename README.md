@@ -8,11 +8,11 @@ sudo usermod -aG sudo deploy
 ```
 3.Sudo permission check करें
 ``` 
-roups deploy
+groups deploy
 ```
 4.नए user से login करें
 ```
-su - deploy
+sudo - deploy
 sudo whoami
 ``` 
 ## Reverb Configration VPS Server
